@@ -1,22 +1,20 @@
-"""Entry for news-image-20261129.
-
-The poster ships pre-rendered as asset.png. The standard-library copier
-keeps judging runs independent of Pillow and font availability.
-"""
-
 import os
-import shutil
+import sys
 from pathlib import Path
+from shutil import copyfile
 
 
-def main() -> None:
+def main():
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", os.environ.get("OUT_DIR", "/output")))
     asset = Path(__file__).resolve().with_name("asset.png")
-    output_dir = Path(
-        os.environ.get("MAKEFUN_OUTPUT_DIR", os.environ.get("OUT_DIR", "/output"))
-    )
+    destination = output_dir / "entry.png"
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(asset, output_dir / "entry.png")
+    try:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        copyfile(asset, destination)
+    except OSError as error:
+        print(f"Could not copy {asset} to {destination}: {error.strerror or error}", file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
